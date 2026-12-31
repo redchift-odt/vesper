@@ -1,0 +1,41 @@
+{
+ "plants": {
+  "gazania": 3,
+  "heather": 3,
+  "cattail": 3,
+  "daisy": 3,
+  "poppy": 3,
+  "cornflower": 3,
+  "iris": 3,
+  "clover": 3,
+  "goldenrod": 3,
+  "plume": 3,
+  "hydrangea": 3,
+  "sunflower": 3,
+  "bindweed": 3,
+  "bluebell": 3,
+  "foxglove": 3,
+  "lupin": 3,
+  "marram": 3,
+  "sedge": 3,
+  "thrift": 2,
+  "wrack": 2,
+  "shell": 2,
+  "meadowsweet": 2,
+  "gorse": 2,
+  "lily": 2,
+  "mushroom": 2
+ },
+ "layers": [
+  "heather",
+  "gorse",
+  "cattail",
+  "lily",
+  "mushroom",
+  "daisy",
+  "gazania",
+  "glade",
+  "posy",
+  "verge"
+ ]
+}

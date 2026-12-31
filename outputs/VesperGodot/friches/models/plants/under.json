@@ -1,0 +1,14 @@
+{
+ "plants": {
+  "fern": 4,
+  "nettle": 3,
+  "hogweed": 4,
+  "amaranth": 4,
+  "dock": 3,
+  "celandine": 3,
+  "dandelion": 3,
+  "sorrel": 4,
+  "empodium": 3,
+  "periwinkle": 3
+ }
+}

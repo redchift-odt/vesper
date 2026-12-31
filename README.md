@@ -1,5 +1,59 @@
 # Vesper · Titans
 
+## Les Friches
+
+![Vêpres au Refuge](outputs/Friches-Refuge.jpg)
+
+| | | |
+|---|---|---|
+| ![Le Berce-Colline](outputs/Friches-Berce-Colline.jpg) | ![L’Arbre-mère](outputs/Friches-Arbre-mere.jpg) | ![La Couronne-Ronce](outputs/Friches-Couronne-Ronce.jpg) |
+| ![Le Refuge à l’aube](outputs/Friches-Aube.jpg) | ![La Grande Cloche](outputs/Friches-Grande-Cloche.jpg) | ![Vêpre, la chouette](outputs/Friches-Vepre.jpg) |
+
+Une chasse aux grands monstres en vue subjective, dans une vallée de deux kilomètres sur deux que la végétation a reprise. Ouvrez **Les Friches.cmd** à la racine : le script installe Godot au premier lancement si nécessaire. Le jeu commence au **Refuge**, village de chouettes sur un canal, et n’a pas besoin des autres modes. À l’écran titre, **N** recommence une partie sans effacer l’ancienne ; **F7** change la qualité graphique.
+
+Le tout premier lancement prépare les images pour la carte graphique (une demi-minute à deux minutes, une seule fois, environ 300 Mo gardés dans le dossier de données du jeu), puis le jeu choisit seul la qualité qui convient à la machine. En 1080p : **Haute** occupe environ 3 Go de mémoire vidéo et peut demander jusqu’à 9 Go de mémoire vive, **Équilibrée** 2 et 4 Go, **Rapide** un peu moins de 2 et 4 Go. **Échap** donne aussi la netteté de l’image, à baisser si le jeu peine.
+
+- **Chasser** : le tableau du village propose les grandes chasses, puis des contrats qui changent chaque matin. Chaque bête se blesse, s’énerve, fuit et dort ; ses parties cassées donnent les matières des talismans et des armes.
+- **Observer** : cerfs, moutons, sangliers, renards, hérons et goélands vivent leur vie ; deux grandes bêtes qui se croisent se disputent le terrain.
+- **Explorer** : 38 lieux, du haut fourneau à l’Arbre-mère. Tout se grimpe ou s’accroche au grappin, le planeur traverse la vallée, l’heure et le temps changent.
+- **Vivre au Refuge** : services à rendre, cuisine, forge, herbiers, bibliothèque, nuits à l’auberge.
+
+| Commande (AZERTY) | |
+|---|---|
+| ZQSD, souris, Espace, Maj, C | Marcher, regarder, sauter et planer (Espace maintenu), esquiver, glisser |
+| Clic gauche, clic droit, R | Tirer, viser, recharger |
+| A, E, F | Techniques, puis ultime ou interaction |
+| G, V, X | Grappin, coup de crosse, parade |
+| Molette, 1 à 4 | Objets |
+| Tab, N, L, P, Échap | Carte, carnet, poissons, mode photo, pause |
+| B | Siffler la chouette, puis la caresser |
+
+### Les ajouts
+
+Chaque activité de la vallée est indépendante. Pour en retirer une, ôter son nom de la liste `LIST` dans [plus.gd](outputs/VesperGodot/friches/plus.gd).
+
+| Nom | Ce que c’est |
+|---|---|
+| `photo` | Mode photo (P) : œil libre, heure, ciel, flou, cadres ; les bêtes photographiées entrent au carnet |
+| `carnet` | Le carnet de Colombe (N) : douze aquarelles dont il faut retrouver le point de vue, et tout ce qui reste à trouver |
+| `vent` | Dix-huit airs montants pour le planeur et sept courses d’anneaux |
+| `rencontres` | Étoiles tombées, follets et colis en parachute, au hasard des chemins |
+| `echos` | La nuit, quatorze moments du dernier dimanche des gens d’avant |
+| `arrivee` | La première partie commence en planeur, au-dessus de l’embouchure |
+| `suites` | Deux services de plus par habitant du Refuge, et des remarques sur ce que vous venez de vivre |
+| `hameaux` | Dix hameaux en ruine au bord des routes, un viaduc, des épaves, et dix lettres à porter |
+| `pistes` | La piste de la bête chassée : empreintes, troncs blessés, mues, gîtes, pollen doré, et ses secrets à apprendre |
+| `peche` | La pêche : cinq eaux, quatorze poissons, un carnet de planches peintes |
+| `colosse` | Le Berce-Colline : une colline qui marche avec une gare sur le dos, fait le tour de la vallée en deux jours, et qu’on peut gravir |
+| `chouette` | Vêpre, une chouette qui vous suit, regarde vers les secrets, harcèle les grandes bêtes et vient au poing (B) |
+| `logis` | Votre péniche au Refuge, qui se remplit de vos trophées, de vos images et des cadeaux des voisins |
+| `colporteur` | Ulysse, sa charrette et son âne, chaque jour sur une autre route |
+| `essor` | Le Refuge s’embellit en huit étapes, à mesure que vous chassez et rendez service |
+
+### Modifier Les Friches
+
+Le code est dans [outputs/VesperGodot/friches](outputs/VesperGodot/friches), les générateurs Blender et sonores dans [outputs/Blender/friches](outputs/Blender/friches). [DIRECTION.md](outputs/VesperGodot/friches/DIRECTION.md) dit ce que le jeu doit être, [CARTE.md](outputs/VesperGodot/friches/CARTE.md) décrit la vallée et [CONTRAT.md](outputs/VesperGodot/friches/CONTRAT.md) les liens entre les scripts. Les textures et les enregistrements réutilisés sont sous licence CC0 : voir [CREDITS.md](outputs/VesperGodot/friches/CREDITS.md) et [CREDITS_SON.md](outputs/VesperGodot/friches/sfx/CREDITS_SON.md).
+
 ## Lancer la campagne sous Windows
 
 Ouvrez **Campagne.cmd** à la racine du projet. Au premier lancement, le script installe Godot si nécessaire. La campagne commence dans **Les Serres** et traverse cinq quartiers avec quinze boss.

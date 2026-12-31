@@ -1,0 +1,133 @@
+extends RefCounted
+## The last Sunday, hour by hour. For each scene: clock (hours, past midnight above 24), the words on the card,
+## where (at; y when it is not the ground; yaw in degrees: the side it is seen from), how long, what is said
+## [second, words, seconds], and who is there. A figure: at (x to the right, y towards who looks), yaw,
+## tall, wear (coat dress hat cap bun hair pack), hold, up (metres above the floor), acts [seconds, what, argument];
+## 0 seconds: until it is done, or until the end. See figure.gd for what they can do.
+
+const RIGHT := PI / 2
+const LEFT := -PI / 2
+const BACK := PI
+
+const SCENES := [
+	{"id": "fonderie", "clock": 6.17, "hour": "6 h 10", "place": "Le Haut Fourneau", "at": Vector2(620, -370), "yaw": 0.0, "long": 23.0,
+		"fire": Vector3(3.3, 0.9, -0.6),
+		"lines": [[3.0, "On nous a dit de laisser mourir le feu."], [7.8, "Et pour les bancs du vestiaire, on nous a dit quelque chose ?"], [12.4, "Non."], [15.6, "Alors encore un. Il est si beau, ce matin.", 5.5]],
+		"cast": [
+			{"at": Vector2(-4.4, -0.7), "yaw": RIGHT, "tall": 1.02, "wear": "cap", "hold": "plank", "acts": [[1.0, "stand"], [0, "carry", Vector2(1.7, -0.6)], [2.2, "lever"], [0, "gaze", 0.05]]},
+			{"at": Vector2(-6.0, 0.2), "yaw": RIGHT, "tall": 0.97, "wear": "", "hold": "plank", "acts": [[2.0, "stand"], [0, "carry", Vector2(0.4, -1.5)], [0, "turn", 1.75]]},
+			{"at": Vector2(2.7, 1.5), "yaw": -2.2, "tall": 1.05, "wear": "coat cap", "acts": [[6.5, "talk"], [6.0, "listen"], [0, "turn", 2.7]]},
+			{"at": Vector2(1.5, 1.9), "yaw": 2.2, "tall": 0.95, "wear": "bun", "acts": [[7.0, "listen"], [5.0, "talk"], [0, "gaze", 0.05]]},
+			{"at": Vector2(3.9, -2.4), "yaw": -0.5, "tall": 1.0, "wear": "cap", "hold": "stick", "acts": [[0, "gaze", -0.1]]},
+			{"at": Vector2(-2.1, -2.6), "yaw": 1.2, "tall": 0.98, "wear": "", "acts": [[0, "sit", 0.42]]},
+		]},
+	{"id": "ecole", "clock": 8.5, "hour": "8 h 30", "place": "L’École du talus", "at": Vector2(-244, 82), "yaw": -37.0, "long": 23.0, "wide": 3.6,
+		"lines": [[2.5, "Maîtresse, la mer, c’est plus grand que la cour ?"], [7.4, "Un peu plus grand, oui."], [12.0, "On pourra y faire la ronde ?"], [16.4, "Il faudra beaucoup de mains.", 5.0]],
+		"cast": [
+			{"at": Vector2(0, 0), "tall": 0.68, "wear": "dress hair", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, 0.0, 0.85, true]]]},
+			{"at": Vector2(0, 0), "tall": 0.62, "wear": "cap", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, TAU / 7.0, 0.85, true]]]},
+			{"at": Vector2(0, 0), "tall": 0.72, "wear": "", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, TAU / 7.0 * 2.0, 0.85, true]]]},
+			{"at": Vector2(0, 0), "tall": 0.64, "wear": "dress bun", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, TAU / 7.0 * 3.0, 0.85, true]]]},
+			{"at": Vector2(0, 0), "tall": 0.70, "wear": "pack", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, TAU / 7.0 * 4.0, 0.85, true]]]},
+			{"at": Vector2(0, 0), "tall": 0.60, "wear": "hair", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, TAU / 7.0 * 5.0, 0.85, true]]]},
+			{"at": Vector2(0, 0), "tall": 0.66, "wear": "dress", "acts": [[0, "round", [Vector2(-0.4, 0.4), 1.12, TAU / 7.0 * 6.0, 0.85, true]]]},
+			{"at": Vector2(2.6, -1.1), "yaw": -1.0, "tall": 0.98, "wear": "dress bun", "acts": [[6.8, "listen"], [4.5, "talk"], [4.0, "listen"], [0, "talk"]]},
+		]},
+	{"id": "verger", "clock": 10.0, "hour": "10 h", "place": "Le Verger clos", "at": Vector2(-418, 708), "yaw": 14.0, "long": 23.0,
+		"lines": [[2.5, "Tu plantes ? On part ce soir."], [7.0, "Un poirier, il lui faut dix ans."], [11.4, "Justement."], [14.6, "Justement. Dans dix ans, quelqu’un aura faim.", 5.6]],
+		"cast": [
+			{"at": Vector2(-0.6, 0.2), "yaw": 0.7, "tall": 1.0, "wear": "hat", "hold": "spade", "acts": [[0, "plant"]]},
+			{"at": Vector2(1.5, -0.5), "yaw": -1.5, "tall": 0.96, "wear": "coat pack hair", "acts": [[6.2, "talk"], [4.6, "listen"], [3.6, "talk"], [0, "listen"]]},
+		]},
+	{"id": "criee", "clock": 11.0, "hour": "11 h", "place": "La Criée", "at": Vector2(636, 487), "yaw": -30.0, "long": 27.0,
+		"lines": [[2.5, "Qui veut l’histoire du poisson qui portait une forêt sur le dos ?", 4.6], [7.8, "Combien ?", 2.6], [11.0, "Trois sous."], [14.8, "Personne ne te croira."], [19.4, "Alors je vous la donne. Faites-en quelque chose.", 6.0]],
+		"cast": [
+			{"at": Vector2(0, -1.3), "yaw": 0.0, "tall": 1.03, "wear": "coat hat", "up": 0.45, "acts": [[7.4, "cry"], [3.0, "listen"], [3.6, "cry"], [4.6, "listen"], [0, "cry"]]},
+			{"at": Vector2(-1.6, 0.7), "yaw": 2.6, "tall": 0.98, "wear": "dress bun", "hold": "box", "acts": [[0, "listen"]]},
+			{"at": Vector2(-0.6, 1.4), "yaw": 2.95, "tall": 1.04, "wear": "cap", "acts": [[7.4, "listen"], [3.4, "talk"], [0, "stand"]]},
+			{"at": Vector2(0.55, 1.0), "yaw": -2.95, "tall": 0.66, "wear": "hair", "acts": [[11.0, "gaze", 0.35], [4.0, "cheer"], [0, "gaze", 0.35]]},
+			{"at": Vector2(1.3, 1.5), "yaw": -2.7, "tall": 1.0, "wear": "coat", "acts": [[14.4, "stand"], [4.6, "talk"], [0, "listen"]]},
+			{"at": Vector2(2.2, 0.2), "yaw": -2.1, "tall": 0.95, "wear": "dress", "acts": [[0, "listen"]]},
+		]},
+	{"id": "lilas", "clock": 13.0, "hour": "13 h", "place": "La Rue des Lilas", "at": Vector2(234, 494), "yaw": 0.0, "long": 25.0,
+		"lines": [[2.5, "Tu fermes à clé ?"], [6.6, "Non."], [9.8, "Et si quelqu’un entre ?"], [14.0, "J’espère bien. J’ai laissé la soupe sur le feu.", 5.4]],
+		"cast": [
+			{"at": Vector2(-1.0, -1.6), "yaw": BACK, "tall": 0.98, "wear": "coat bun", "acts": [[5.6, "key"], [1.4, "turn", 0.6], [6.0, "talk"], [5.5, "talk"], [0, "walk", Vector2(4.6, 1.2)]]},
+			{"at": Vector2(0.9, -0.2), "yaw": -2.3, "tall": 1.04, "wear": "cap pack", "acts": [[5.4, "talk"], [4.0, "listen"], [4.0, "talk"], [4.4, "listen"], [0, "walk", Vector2(6.0, 1.0)]]},
+			{"at": Vector2(1.7, 0.7), "yaw": -1.8, "tall": 0.62, "wear": "hair", "acts": [[14.0, "stand"], [4.6, "small_wave"], [0, "walk", Vector2(6.0, 1.8)]]},
+		]},
+	{"id": "carriere", "clock": 16.17, "hour": "16 h 10", "place": "La Carrière", "at": Vector2(683, -554), "y": 7.5, "yaw": -90.0, "long": 21.0, "vista": "Le grand plongeoir", "near": 8.0, "wide": 1.4,
+		"lines": [[2.0, "Cinq doigts. Longue comme ma cabine.", 4.4], [7.0, "Seize heures dix. C’est noté.", 3.8], [11.4, "Bon.", 1.6], [13.6, "L’eau doit être bonne.", 4.0]],
+		"cast": [
+			{"at": Vector2(0, 0.2), "yaw": BACK, "tall": 1.0, "wear": "bun", "acts": [[4.0, "shade"], [7.2, "key"], [5.6, "gaze", -0.1], [0, "dive", 3.4]]},
+		]},
+	{"id": "velodrome", "clock": 17.0, "hour": "17 h", "place": "Le Vélodrome", "at": Vector2(-329, 294), "yaw": 0.0, "long": 25.0, "near": 13.0, "wide": 4.6,
+		"lines": [[2.0, "Dernier tour ! Josse devant !", 3.6], [6.4, "Son frère l’a laissé passer. Je l’ai vu."], [11.4, "On sonne la cloche ?"], [15.6, "Non. Si on ne la sonne pas, ça ne finit pas.", 5.4]],
+		"cast": [
+			{"at": Vector2(4.6, 0), "tall": 0.86, "wear": "cap", "acts": [[0, "round", [Vector2(0, 0), 4.6, 0.6, 3.7, false]]]},
+			{"at": Vector2(4.6, 0), "tall": 1.0, "wear": "", "acts": [[0, "round", [Vector2(0, 0), 4.6, 0.05, 3.7, false]]]},
+			{"at": Vector2(-0.8, 0.3), "yaw": -0.4, "tall": 0.98, "wear": "dress hat", "acts": [[5.6, "cheer"], [5.0, "listen"], [5.0, "talk"], [0, "stand"]]},
+			{"at": Vector2(0.5, 0.6), "yaw": 0.3, "tall": 1.03, "wear": "coat cap", "acts": [[5.8, "cheer"], [5.0, "talk"], [4.4, "listen"], [0, "talk"]]},
+			{"at": Vector2(-0.1, -0.9), "yaw": 2.9, "tall": 0.64, "wear": "hair", "acts": [[0, "cheer"]]},
+		]},
+	{"id": "theatre", "clock": 19.0, "hour": "19 h", "place": "Le Théâtre de verdure", "at": Vector2(422, 369), "yaw": 180.0, "long": 32.0, "music": "echo_valse",
+		"lines": [[7.0, "Encore une."], [11.6, "Tu as déjà dit ça à la précédente."], [16.4, "C’était vrai aussi."], [21.0, "Alors encore une.", 5.0]],
+		"cast": [
+			{"at": Vector2(0.27, 0.4), "tall": 1.03, "wear": "", "acts": [[0, "dance", [Vector2(0.3, 0.5), 0.0, 0]]]},
+			{"at": Vector2(-0.27, 0.4), "tall": 0.97, "wear": "dress bun", "acts": [[0, "dance", [Vector2(0.3, 0.5), PI, 1]]]},
+			{"at": Vector2(-2.4, -0.9), "yaw": 0.8, "tall": 0.99, "wear": "coat", "hold": "violin", "acts": [[0, "violin"]]},
+			{"at": Vector2(2.8, -1.0), "yaw": -0.9, "tall": 0.95, "wear": "dress hair", "acts": [[0, "sit", 0.44]]},
+			{"at": Vector2(3.3, -0.1), "yaw": -1.2, "tall": 1.0, "wear": "hat", "acts": [[0, "sit", 0.44]]},
+		]},
+	{"id": "triage", "clock": 21.2, "hour": "21 h 12", "place": "Le Triage", "at": Vector2(545, -316), "yaw": 20.0, "long": 25.0,
+		"lines": [[2.0, "Voie libre. Voie libre. Voie libre."], [6.8, "Toutes ? Il ne passe plus qu’un train."], [11.6, "Au cas où quelqu’un voudrait revenir."], [16.6, "Ça ne coûte rien, une voie libre.", 5.2]],
+		"cast": [
+			{"at": Vector2(-1.5, -0.4), "yaw": 0.35, "tall": 0.98, "wear": "coat cap", "acts": [[10.6, "lever"], [5.2, "talk"], [6.0, "gaze", 0.05], [0, "wave"]]},
+			{"at": Vector2(0.9, 0.3), "yaw": -1.6, "tall": 1.03, "wear": "coat pack hat", "acts": [[6.4, "listen"], [5.0, "talk"], [5.0, "listen"], [0, "walk", Vector2(6.5, -1.8)]]},
+			{"at": Vector2(1.9, -0.3), "yaw": -1.9, "tall": 0.93, "wear": "dress pack", "acts": [[15.4, "listen"], [0, "walk", Vector2(7.2, -2.4)]]},
+			{"at": Vector2(2.0, 0.8), "yaw": -1.9, "tall": 0.64, "wear": "cap", "acts": [[9.0, "stand"], [6.0, "small_wave"], [0, "walk", Vector2(7.0, -1.2)]]},
+		]},
+	{"id": "phare", "clock": 23.0, "hour": "23 h", "place": "Le Phare", "at": Vector2(858, 401), "yaw": -40.0, "long": 26.0,
+		"lines": [[2.5, "Un éclat. Deux. Trois."], [8.6, "Tu as vu ? Il a répondu."], [13.4, "Partez devant."], [17.4, "Je laisse allumé. On ne sait jamais qui rentre.", 5.8]],
+		"cast": [
+			{"at": Vector2(-0.4, -1.0), "yaw": BACK, "tall": 1.02, "wear": "coat hat", "hold": "lamp", "acts": [[7.6, "wave"], [4.8, "shade"], [1.2, "turn", 0.9], [6.0, "talk"], [1.4, "turn", BACK], [0, "wave"]]},
+			{"at": Vector2(1.2, -0.2), "yaw": 2.6, "tall": 0.96, "wear": "coat pack bun", "acts": [[8.0, "gaze", 0.05], [5.0, "listen"], [4.0, "small_wave"], [0, "walk", Vector2(5.5, 3.0)]]},
+		]},
+	{"id": "coupole", "clock": 25.0, "hour": "1 h", "place": "La Coupole", "at": Vector2(253, -740), "yaw": 0.0, "long": 26.0,
+		"lines": [[2.5, "Et celle-là, comment elle s’appelle ?"], [7.4, "Elle n’a pas encore de nom."], [12.2, "On lui donne celui de qui ?"], [17.0, "De la personne qui nous écoute.", 6.0]],
+		"cast": [
+			{"at": Vector2(-0.45, 0.0), "yaw": 2.9, "tall": 1.0, "wear": "dress bun", "acts": [[7.0, "gaze", 0.75], [4.8, "point", 0.95], [4.4, "listen"], [5.4, "turn", 0.0], [0, "small_wave"]]},
+			{"at": Vector2(0.5, 0.25), "yaw": -2.9, "tall": 0.63, "wear": "cap", "acts": [[6.6, "point", 0.95], [5.0, "gaze", 0.8], [6.0, "listen"], [0, "gaze", 0.8]]},
+		]},
+	{"id": "barrage", "clock": 27.0, "hour": "3 h", "place": "Le Barrage", "at": Vector2(-31, -739), "yaw": 0.0, "long": 25.0,
+		"lines": [[2.0, "Ouvre tout.", 3.0], [5.8, "Tout ? Et la ville ?"], [10.4, "La rivière a commencé avant nous."], [15.4, "Elle se débrouillera mieux.", 5.4]],
+		"cast": [
+			{"at": Vector2(-0.3, -0.6), "yaw": 0.5, "tall": 1.04, "wear": "cap", "acts": [[0, "crank"]]},
+			{"at": Vector2(1.6, 0.0), "yaw": -1.9, "tall": 0.96, "wear": "coat hat", "hold": "stick", "acts": [[5.0, "stand"], [4.6, "listen"], [0, "stand"]]},
+			{"at": Vector2(-1.8, 0.5), "yaw": 1.8, "tall": 1.0, "wear": "hair", "hold": "", "acts": [[5.2, "stand"], [4.6, "talk"], [0, "listen"]]},
+		]},
+	{"id": "beffroi", "clock": 28.78, "hour": "4 h 47", "place": "Le Beffroi", "at": Vector2(-34, -616), "yaw": 14.0, "long": 27.0,
+		"lines": [[2.5, "Voilà. Quatre heures quarante-sept."], [7.4, "Tu as la clé. Tu pourrais la remonter pour cent ans."], [12.6, "Pour donner l’heure à qui ?"], [17.6, "Je la laisse juste. Deux fois par jour.", 5.8]],
+		"cast": [
+			{"at": Vector2(-0.5, -0.4), "yaw": 0.3, "tall": 0.97, "wear": "dress bun", "acts": [[6.6, "key"], [5.6, "gaze", 0.5], [5.0, "talk"], [4.6, "key"], [0, "walk", Vector2(3.6, 3.6)]]},
+			{"at": Vector2(1.1, 0.1), "yaw": -1.7, "tall": 1.03, "wear": "coat pack", "acts": [[6.8, "listen"], [5.0, "talk"], [9.6, "listen"], [0, "walk", Vector2(5.0, 3.4)]]},
+		]},
+	{"id": "quai", "clock": 29.17, "hour": "5 h 10", "place": "Le Quai des Grues", "after": 13, "at": Vector2(558, 585), "yaw": 0.0, "long": 44.0, "near": 13.0, "wide": 5.0, "hail": 21.0,
+		"lines": [[2.5, "Tout le monde est là ?"], [7.0, "On ne compte pas. On y va."], [13.4, "Attends."], [17.0, "Quoi ?", 2.6], [20.4, "Il y a quelqu’un."], [25.2, "Où ça ?", 2.6], [28.6, "Là. On nous regarde.", 4.6], [34.4, "Alors tout n’est pas perdu."], [39.0, "Bon vent.", 5.0]],
+		"cast": [
+			{"at": Vector2(-1.0, 1.0), "yaw": BACK, "tall": 1.02, "wear": "cap", "acts": [[4.5, "stand"], [0, "walk", Vector2(-1.4, -7.5)], [0, "wave"]]},
+			{"at": Vector2(0.0, 1.5), "yaw": BACK, "tall": 0.97, "wear": "bun", "acts": [[4.8, "stand"], [0, "walk", Vector2(-0.4, -7.0)], [0, "stand"]]},
+			{"at": Vector2(1.1, 1.1), "yaw": BACK, "tall": 0.98, "wear": "dress bun", "acts": [[5.0, "talk"], [0, "walk", Vector2(0.8, -7.2)], [0, "small_wave"]]},
+			{"at": Vector2(0.6, 2.0), "yaw": BACK, "tall": 0.64, "wear": "dress hair", "acts": [[5.0, "stand"], [0, "walk", Vector2(0.4, -6.2)], [0, "small_wave"]]},
+			{"at": Vector2(1.6, 2.0), "yaw": BACK, "tall": 0.68, "wear": "cap", "acts": [[5.2, "stand"], [0, "walk", Vector2(1.5, -6.0)], [0, "cheer"]]},
+			{"at": Vector2(-2.0, 1.9), "yaw": BACK, "tall": 1.0, "wear": "hat", "hold": "spade", "acts": [[5.4, "stand"], [0, "walk", Vector2(-2.5, -6.4)], [0, "stand"]]},
+			{"at": Vector2(-3.0, 1.2), "yaw": BACK, "tall": 1.03, "wear": "coat hat", "acts": [[5.6, "stand"], [0, "walk", Vector2(-3.4, -6.8)], [0, "wave"]]},
+			{"at": Vector2(2.6, 1.4), "yaw": BACK, "tall": 0.98, "wear": "coat cap", "acts": [[5.6, "stand"], [0, "walk", Vector2(2.6, -6.8)], [0, "stand"]]},
+			{"at": Vector2(3.4, 2.2), "yaw": BACK, "tall": 1.02, "wear": "coat pack", "hold": "lamp", "acts": [[5.9, "stand"], [0, "walk", Vector2(3.5, -5.8)], [0, "wave"]]},
+			{"at": Vector2(-1.5, 2.9), "yaw": BACK, "tall": 1.0, "wear": "coat", "hold": "violin", "acts": [[6.0, "violin"], [0, "walk", Vector2(-1.7, -5.0)], [0, "violin"]]},
+			{"at": Vector2(-0.4, 3.0), "yaw": BACK, "tall": 0.97, "wear": "dress bun", "acts": [[6.0, "stand"], [0, "walk", Vector2(-0.7, -4.6)], [0, "small_wave"]]},
+			{"at": Vector2(2.3, 3.2), "yaw": BACK, "tall": 0.86, "wear": "cap", "acts": [[4.0, "stand"], [0, "run", Vector2(4.6, -7.6)], [0, "cheer"]]},
+			{"at": Vector2(3.0, 3.8), "yaw": BACK, "tall": 1.0, "wear": "", "acts": [[4.6, "stand"], [0, "run", Vector2(5.2, -6.6)], [0, "wave"]]},
+			{"at": Vector2(0.7, 3.6), "yaw": BACK, "tall": 0.63, "wear": "cap", "acts": [[7.0, "stand"], [0, "walk", Vector2(0.5, -2.4)], [0, "small_wave"]]},
+		]},
+]

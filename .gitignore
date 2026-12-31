@@ -31,3 +31,5 @@ Thumbs.db
 /work/*github*.py
 /work/*.bundle
 !/work/gd.zip
+# CC0 downloads for Les Friches (see outputs/Blender/friches/fetch_assets.py)
+/work/cc0/
