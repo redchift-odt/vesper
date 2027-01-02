@@ -1,6 +1,11 @@
 # Vesper · Titans
 
-## Les Friches
+## les friches TESST
+
+Ouvrez **les friches TESST.cmd**. À l’écran titre, appuyez sur **Entrée** pour choisir parmi les six personnages des Friches. Sélectionnez un portrait à la souris ou avec les flèches, puis cliquez sur **Jouer avec** ou appuyez sur **Entrée**. **Échap** revient au titre sans modifier votre choix enregistré. Le râtelier reste disponible au village.
+
+En chasse, les grandes bêtes visibles à moins de 100 mètres affichent leur nom, une jauge de vie et le pourcentage de PV restants. La jauge devient rouge en cas de rage ou sous le seuil de 25 % de vie.
+
 
 ![Vêpres au Refuge](outputs/Friches-Refuge.jpg)
 

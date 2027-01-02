@@ -254,12 +254,16 @@ func _draw() -> void:
 	var menu: String = game.menu
 	if menu == "title":
 		draw_title()
+	elif menu == "heroes":
+		draw_rack(true)
 	elif game.plus.holds():
 		game.plus.draw(self)
 	else:
 		var playing: bool = not game.cinematic and game.player != null and menu in ["", "talk"]
 		if playing:
 			draw_damage()
+			if menu == "":
+				draw_boss_bars()
 			draw_numbers()
 			if menu == "":
 				draw_crosshair()
@@ -324,7 +328,7 @@ func draw_title() -> void:
 	draw_texture_rect(veil, Rect2(0, 150, 1280, 400), false, Color(0.03, 0.05, 0.04, 0.62))
 	draw_texture_rect(veil, Rect2(0, 610, 1280, 130), false, Color(0.03, 0.05, 0.04, 0.7))
 	text("VESPER", Vector2(0, 268), 16, GOLD, bold, HORIZONTAL_ALIGNMENT_CENTER, 1280)
-	text("Les Friches", Vector2(0, 352), 84, CREAM, serif, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	text("les friches TESST", Vector2(0, 352), 78, CREAM, serif, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	text("Chasses à la première personne dans le pays englouti", Vector2(0, 392), 20, Color(CREAM, 0.9), font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	var pulse := 0.9 + 0.1 * sin(clock * 2.4)
 	if game.anew:
@@ -333,7 +337,7 @@ func draw_title() -> void:
 		outlined("N  oui     Échap  non", Vector2(0, 536), 16, Color(CREAM, pulse), bold, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	else:
 		var begun: bool = game.progress.seen_intro
-		outlined("Entrée  ·  " + ("reprendre" if begun else "commencer"), Vector2(0, 470), 21, Color(CREAM, pulse), bold, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+		outlined("Entrée  ·  Choisir son personnage", Vector2(0, 470), 21, Color(CREAM, pulse), bold, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 		if begun:
 			outlined("N  ·  nouvelle partie", Vector2(0, 504), 15, Color(CREAM, 0.85), font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 	text("F1  commandes     F7  qualité graphique     F11  plein écran     Échap  quitter", Vector2(0, 680), 14, Color(CREAM, 0.9), font, HORIZONTAL_ALIGNMENT_CENTER, 1280)
@@ -533,6 +537,70 @@ func condition(b) -> Array:
 	if f > 0.15:
 		return ["Épuisé", BLOOD]
 	return ["À l’agonie", BLOOD]
+
+
+# Use the animated hit volumes so the gauge follows flight, falls and burrowing.
+func boss_anchor(b, cam: Camera3D) -> Vector2:
+	var volumes: Array = b.hitboxes()
+	if volumes.is_empty():
+		return Vector2.INF
+	var origin: Vector3 = b.global_position
+	if cam.global_position.distance_squared_to(origin) > 100.0 * 100.0:
+		return Vector2.INF
+	var top := -INF
+	var focus := Vector3.ZERO
+	for h in volumes:
+		top = maxf(top, h.center.y + h.radius)
+		focus += h.center
+	focus /= volumes.size()
+	if cam.is_position_behind(focus):
+		return Vector2.INF
+	var ratio := Vector2(1280, 720) / get_viewport().get_visible_rect().size
+	var center := cam.unproject_position(focus) * ratio
+	if not Rect2(0, 0, 1280, 720).has_point(center):
+		return Vector2.INF
+	# A pillar can obscure the torso while the head or a wing is still in view.
+	var space := cam.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(cam.global_position, focus, 1)
+	if not space.intersect_ray(ray).is_empty():
+		var visible_part := false
+		for h in volumes:
+			if not cam.is_position_in_frustum(h.center):
+				continue
+			ray.to = h.center
+			if space.intersect_ray(ray).is_empty():
+				visible_part = true
+				break
+		if not visible_part:
+			return Vector2.INF
+	var peak := Vector3(focus.x, top, focus.z)
+	var y := (cam.unproject_position(peak) * ratio).y - 19.0
+	var ceiling := 192.0 if game.spotted and absf(center.x - 640) < 370 else 100.0
+	return Vector2(clampf(center.x, 106, 1174), maxf(ceiling, y)).round()
+
+
+func draw_boss_bars() -> void:
+	var taken: Array[Rect2] = []
+	for b in game.beasts:
+		if not is_instance_valid(b) or b.state == "dead" or b.hp <= 0 or game.is_small(b):
+			continue
+		var p := boss_anchor(b, game.cam)
+		if not p.is_finite():
+			continue
+		var r := Rect2(p - Vector2(100, 26), Vector2(200, 36))
+		for other in taken:
+			if r.intersects(other):
+				r.position.y = other.end.y + 4
+		taken.append(r)
+		var hp := clampf(float(b.hp) / maxf(1.0, b.max_hp), 0.0, 1.0)
+		var hue := BLOOD if b.enraged or hp <= 0.25 else GOLD
+		plate(r, Color("0d1715e6"), 6, Color(hue, 0.55))
+		text(String(game.beast_species(b).name), r.position + Vector2(9, 17), 13, CREAM, bold, HORIZONTAL_ALIGNMENT_LEFT, 139)
+		text("%d %%" % ceili(100 * hp), r.position + Vector2(144, 17), 12, hue, bold, HORIZONTAL_ALIGNMENT_RIGHT, 47)
+		var fill := Rect2(r.position + Vector2(9, 23), Vector2(182, 6))
+		bar(fill, hp, hue, Color("4a4741"))
+		for i in range(1, 4):
+			draw_rect(Rect2(fill.position + Vector2(roundf(fill.size.x * i / 4.0), 0), Vector2(2, 6)), INK)
 
 
 func draw_target() -> void:
@@ -1379,8 +1447,22 @@ func rack_cols() -> int:
 	return 3 if game.classes.size() <= 6 else 4
 
 
-func draw_rack() -> void:
-	var r := panel("Râtelier des classes", "Les héros de Vesper reprennent leurs armes pour la chasse")
+const HERO_PLAY := Rect2(628, 551, 478, 48)
+const HERO_BACK := Rect2(163, 615, 174, 42)
+
+
+func draw_rack(deploy := false) -> void:
+	var r: Rect2
+	if deploy:
+		r = Rect2(138, 55, 1004, 610)
+		draw_texture_rect(vignette, Rect2(0, 0, 1280, 720), false, INK)
+		plate(r, Color("101e1cf5"), 15, Color(GOLD, 0.48))
+		text("VESPER     /     LES FRICHES TESST", Vector2(174, 91), 13, GOLD, bold)
+		text("Choisir son personnage", Vector2(172, 132), 34, CREAM, serif)
+		draw_line(Vector2(598, 156), Vector2(598, 596), LINE)
+		text("LA VALLÉE     /     DÉPART", Vector2(814, 110), 13, MUTED, bold, HORIZONTAL_ALIGNMENT_RIGHT, 292)
+	else:
+		r = panel("Râtelier des classes", "Les héros de Vesper reprennent leurs armes pour la chasse")
 	var list: Array = game.classes
 	if list.is_empty():
 		text("Aucune classe disponible.", Vector2(r.position.x + 34, r.position.y + 130), 16, MUTED)
@@ -1389,7 +1471,7 @@ func draw_rack() -> void:
 	index = clampi(index, 0, list.size() - 1)
 	var cols := rack_cols()
 	var rows := ceili(list.size() / float(cols))
-	var th := minf(196.0, 430.0 / rows - 10.0)
+	var th := minf(212.0 if deploy else 196.0, (454.0 if deploy else 430.0) / rows - 10.0)
 	var tw := th * 0.62
 	for i in list.size():
 		var c: Dictionary = list[i]
@@ -1400,10 +1482,10 @@ func draw_rack() -> void:
 		portrait(int(c.get("portrait", i)), tile, false, Color.WHITE if i == index else Color(0.7, 0.7, 0.7))
 		draw_rect(Rect2(tile.position.x, tile.end.y - 22, tile.size.x, 22), Color(0, 0, 0, 0.6))
 		text(String(c.get("name", "?")), Vector2(tile.position.x, tile.end.y - 6), 13, col, bold, HORIZONTAL_ALIGNMENT_CENTER, tile.size.x)
-		if i == game.progress.class_index:
+		if not deploy and i == game.progress.class_index:
 			diamond(tile.position + Vector2(12, 12), 6, LEAF)
 	var c: Dictionary = list[index]
-	var x := r.position.x + 30 + cols * (tw + 10) + 24
+	var x := 628.0 if deploy else r.position.x + 30 + cols * (tw + 10) + 24
 	var w := r.end.x - x - 30
 	var y := r.position.y + 118
 	var col: Color = c.get("color", GOLD)
@@ -1426,6 +1508,13 @@ func draw_rack() -> void:
 		keycap(Rect2(x, y - 15, 22, 22), "F", GOLD)
 		text(String(u.get("name", "")), Vector2(x + 32, y + 1), 15, GOLD, bold)
 		draw_multiline_string(font, Vector2(x + 32, y + 21), String(u.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, w - 32, 13, 2, Color(CREAM, 0.8))
+	if deploy:
+		plate(HERO_PLAY, col.lightened(0.13) if HERO_PLAY.has_point(get_local_mouse_position()) else col, 7)
+		text("Jouer avec " + String(c.name), HERO_PLAY.position + Vector2(0, 31), 17, Color("10201d"), bold, HORIZONTAL_ALIGNMENT_CENTER, HERO_PLAY.size.x)
+		footer(r, "")
+		text("Flèches ou clic   ·   Choisir                Entrée   ·   Confirmer", Vector2(595, 641), 14, MUTED, font, HORIZONTAL_ALIGNMENT_RIGHT, 511)
+		text("Échap   /   Retour", HERO_BACK.position + Vector2(9, 26), 14, GOLD, bold)
+		return
 	var current: bool = index == game.progress.class_index
 	text("Classe actuelle" if current else "Entrée · Prendre cette classe", Vector2(x, r.end.y - 72), 16, LEAF if not current else MUTED, bold)
 	footer(r, "↑ ↓ ← → choisir     Entrée valider     Échap fermer")
