@@ -84,6 +84,7 @@ var music_mood := ""
 
 
 func _ready() -> void:
+	get_window().title = "les friches TESST"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	set_process_unhandled_input(false)
@@ -743,12 +744,12 @@ func _process(delta: float) -> void:
 			pending.remove_at(i)
 			action.call()
 	plus.always(real)
-	var view: Camera3D = title_cam if menu == "title" else (plus.view if plus.view else cam)
+	var view: Camera3D = title_cam if menu in ["title", "heroes"] else (plus.view if plus.view else cam)
 	if world.has_method("update_fx"):
 		world.update_fx(view, real)
 	if audio and audio.has_method("update"):
-		audio.update(view.global_position if menu == "title" else here(), real)
-	if menu == "title":
+		audio.update(view.global_position if menu in ["title", "heroes"] else here(), real)
+	if menu in ["title", "heroes"]:
 		title_time += real
 		title_shot()
 		return
@@ -1194,7 +1195,21 @@ func menu_input(event: InputEvent) -> void:
 		return
 	if plus.of_menu() and plus.of_menu().menu_event(event):
 		return
+	if menu == "heroes" and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var pos: Vector2 = hud.get_local_mouse_position()
+		if hud.HERO_PLAY.has_point(pos):
+			choose_hero()
+		elif hud.HERO_BACK.has_point(pos):
+			enter_title()
+		else:
+			var picked: int = hud.pick(pos)
+			if picked >= 0 and picked < classes.size():
+				hud.index = picked
+				sfx("ui_move")
+		return
 	if event is InputEventMouseMotion:
+		if menu == "heroes":
+			return
 		var i: int = hud.pick(hud.get_local_mouse_position())
 		if i >= 0 and i < hud.TABS and i != hud.index:
 			hud.index = i
@@ -1242,9 +1257,20 @@ func menu_input(event: InputEvent) -> void:
 			elif anew and (accept or back):
 				anew = false
 			elif accept:
-				start_game()
+				if classes.is_empty():
+					start_game()
+				else:
+					hud.index = progress.class_index
+					menu = "heroes"
+					sfx("ui_select")
 			elif back and event.physical_keycode == KEY_ESCAPE:
 				get_tree().quit()
+		"heroes":
+			step_index(move * hud.rack_cols() + side, classes.size())
+			if back:
+				enter_title()
+			elif accept:
+				choose_hero()
 		"board":
 			step_index(move, progress.board().size())
 			if back:
@@ -1339,6 +1365,14 @@ func menu_input(event: InputEvent) -> void:
 				close_menu()
 			else:
 				pause_action(accept, side)
+
+
+func choose_hero() -> void:
+	progress.class_index = hud.index
+	if player and player.has_method("set_class"):
+		player.set_class(progress.class_index)
+	progress.save()
+	start_game()
 
 
 func step_index(step: int, count: int) -> void:

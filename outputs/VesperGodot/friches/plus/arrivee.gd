@@ -84,8 +84,8 @@ func draw(hud) -> void:
 		hud.draw_rect(Rect2(-400, 720 - band, 2080, 400 + band), Color.BLACK)
 	var k := fade(2.2, 7.6, 1.8)
 	if k > 0.0:
-		var name := "LES FRICHES"
-		var size := 78
+		var name := "les friches TESST"
+		var size := 63
 		var gap := 13.0 + 5.0 * smoothstep(2.0, 10.0, t)
 		var wide := -gap
 		for c in name:
